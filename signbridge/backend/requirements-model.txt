@@ -1,0 +1,3 @@
+# Optional: only needed when running a real trained YOLO model (DEMO_MODE=false).
+# Install with:  pip install -r requirements-model.txt
+ultralytics>=8.3

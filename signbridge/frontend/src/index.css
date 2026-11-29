@@ -1,0 +1,220 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ─────────────────────────── CSS Variables ─────────────────────────── */
+:root {
+  --color-navy-950:      #060818;
+  --color-navy-900:      #0a0f1e;
+  --color-navy-800:      #0d1530;
+  --color-electric:      #0066ff;
+  --color-electric-glow: rgba(0, 102, 255, 0.5);
+  --color-cyan:          #06b6d4;
+  --color-cyan-glow:     rgba(6, 182, 212, 0.4);
+  --scrollbar-width:     6px;
+  --scrollbar-track:     #0a0f1e;
+  --scrollbar-thumb:     #1e2d5a;
+  --scrollbar-thumb-hover: #2a3f80;
+}
+
+/* ─────────────────────────── Base / Reset ─────────────────────────── */
+@layer base {
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-navy-950 text-white font-sans antialiased;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  #root {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Focus rings */
+  *:focus-visible {
+    outline: 2px solid var(--color-electric);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  /* Selection */
+  ::selection {
+    background-color: rgba(0, 102, 255, 0.35);
+    color: #fff;
+  }
+}
+
+/* ─────────────────────────── Custom Scrollbar ─────────────────────────── */
+@layer utilities {
+  .scrollbar-dark {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  }
+  .scrollbar-dark::-webkit-scrollbar {
+    width: var(--scrollbar-width);
+    height: var(--scrollbar-width);
+  }
+  .scrollbar-dark::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+    border-radius: 999px;
+  }
+  .scrollbar-dark::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 999px;
+    transition: background 0.2s;
+  }
+  .scrollbar-dark::-webkit-scrollbar-thumb:hover {
+    background: var(--scrollbar-thumb-hover);
+  }
+}
+
+/* ─────────────────────────── Keyframe Animations ─────────────────────────── */
+
+/* Scanning border glow — used on the camera feed outline */
+@keyframes scanLine {
+  0%   { top: 0%;   opacity: 0.9; }
+  50%  { opacity: 0.5; }
+  100% { top: 100%; opacity: 0.9; }
+}
+
+/* Glowing pulse — status indicators, active badges */
+@keyframes pulseGlow {
+  0%, 100% {
+    box-shadow: 0 0 6px 2px var(--color-electric-glow);
+    opacity: 1;
+  }
+  50% {
+    box-shadow: 0 0 20px 6px var(--color-electric-glow);
+    opacity: 0.75;
+  }
+}
+
+/* Fade-in from below */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Waveform bars — TTS speaking indicator */
+@keyframes waveform {
+  0%, 100% { transform: scaleY(0.25); }
+  50%       { transform: scaleY(1); }
+}
+
+/* Confidence bar width animation */
+@keyframes confidenceFill {
+  from { width: 0%; }
+  to   { width: var(--fill-width, 0%); }
+}
+
+/* Shimmer skeleton */
+@keyframes shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position:  200% 0; }
+}
+
+/* ─────────────────────────── Component Layer ─────────────────────────── */
+@layer components {
+  /* Glass card */
+  .glass-card {
+    @apply bg-navy-800/60 backdrop-blur-md border border-white/5 rounded-2xl;
+  }
+
+  /* Primary button */
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 px-5 py-2.5
+           bg-electric-blue hover:bg-electric-blue-light
+           text-white font-semibold rounded-xl
+           transition-all duration-200 ease-out
+           shadow-electric hover:shadow-electric-lg
+           disabled:opacity-40 disabled:cursor-not-allowed disabled:shadow-none;
+  }
+
+  /* Ghost button */
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2
+           bg-white/5 hover:bg-white/10 border border-white/10
+           text-gray-300 hover:text-white font-medium rounded-xl
+           transition-all duration-200 ease-out
+           disabled:opacity-40 disabled:cursor-not-allowed;
+  }
+
+  /* Status badge */
+  .status-badge {
+    @apply inline-flex items-center gap-1.5 px-2.5 py-1
+           text-xs font-semibold rounded-full border;
+  }
+  .status-badge-active {
+    @apply status-badge bg-emerald-500/15 border-emerald-500/30 text-emerald-400;
+  }
+  .status-badge-idle {
+    @apply status-badge bg-gray-500/15 border-gray-500/30 text-gray-400;
+  }
+  .status-badge-error {
+    @apply status-badge bg-red-500/15 border-red-500/30 text-red-400;
+  }
+  .status-badge-demo {
+    @apply status-badge bg-amber-500/15 border-amber-500/30 text-amber-400;
+  }
+
+  /* Scan-line overlay — place as an absolute child on camera feed */
+  .scan-line-overlay::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      var(--color-electric),
+      var(--color-cyan),
+      var(--color-electric),
+      transparent
+    );
+    animation: scanLine 2.5s linear infinite;
+    pointer-events: none;
+  }
+
+  /* Waveform bars container */
+  .waveform-bars {
+    @apply flex items-center gap-0.5;
+  }
+  .waveform-bar {
+    @apply w-1 rounded-full bg-cyan-400;
+    height: 20px;
+    transform-origin: center bottom;
+  }
+  .waveform-bar:nth-child(1) { animation: waveform 0.8s ease-in-out infinite 0.0s; }
+  .waveform-bar:nth-child(2) { animation: waveform 0.8s ease-in-out infinite 0.1s; }
+  .waveform-bar:nth-child(3) { animation: waveform 0.8s ease-in-out infinite 0.2s; }
+  .waveform-bar:nth-child(4) { animation: waveform 0.8s ease-in-out infinite 0.3s; }
+  .waveform-bar:nth-child(5) { animation: waveform 0.8s ease-in-out infinite 0.4s; }
+
+  /* Confidence bar */
+  .confidence-bar-fill {
+    animation: confidenceFill 0.6s ease-out forwards;
+  }
+
+  /* Skeleton shimmer */
+  .skeleton {
+    background: linear-gradient(
+      90deg,
+      rgba(255,255,255,0.03) 25%,
+      rgba(255,255,255,0.08) 50%,
+      rgba(255,255,255,0.03) 75%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 2.5s linear infinite;
+    @apply rounded-lg;
+  }
+}

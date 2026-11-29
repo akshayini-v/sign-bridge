@@ -1,0 +1,28 @@
+/* SignBridge-specific styles that Tailwind utilities do not cover well. */
+
+/* Scanning line that sweeps down the camera feed while translating. */
+@keyframes sb-scan {
+  0%   { top: 0%;   opacity: 0.2; }
+  50%  { top: 100%; opacity: 1; }
+  100% { top: 0%;   opacity: 0.2; }
+}
+
+.sb-scan-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  pointer-events: none;
+  animation: sb-scan 3.2s ease-in-out infinite;
+}
+
+/* Respect users who ask for less motion: keep content, drop decoration. */
+@media (prefers-reduced-motion: reduce) {
+  .sb-scan-line,
+  [class*="animate-"] {
+    animation: none !important;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
